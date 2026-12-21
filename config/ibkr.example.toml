@@ -1,0 +1,26 @@
+# Draft configuration contract, not parsed in Phase 0.
+[gateway]
+host = "127.0.0.1"
+port = 4002
+# Paper TWS: 7497. Live TWS: 7496. Choose a unique ID per process.
+client_id = 1
+
+# Reference this same provider configuration from data and execution clients.
+[instrument_provider]
+load_all = false
+load_ids = []
+# Confirm the futures symbol year format before enabling futures.
+# futures_year_digits = 2
+
+[reconciliation]
+load_cache = true
+flush_on_start = false
+shutdown_on_error = true
+submission_recovery_policy = "RetainUnresolved"
+unclaimed_order_strategy = "EXTERNAL"
+avg_px_open_reconciliation = true
+open_check_missing_retries = 3
+open_check_max_single_order_queries = 5
+open_check_query_delay_ms = 250
+
+# Optionally pair Databento for data only; keep routing on IBKR.

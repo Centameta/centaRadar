@@ -1,0 +1,24 @@
+# Owner-managed example. No risk settings are loaded by Phase 0 binaries.
+max_position_pct_rth = 5.0
+max_position_pct_overnight = 2.0
+max_gross_pct_cash = 100.0
+max_gross_pct_margin = 150.0
+maintenance_cushion_pct = 25.0
+leverage_floor_usd = 2000
+max_daily_loss_pct = 1.5
+max_drawdown_pct = 6.0
+max_spread_bps_rth = 15
+max_quote_age_secs_rth = 2
+max_spread_bps_overnight = 40
+max_quote_age_secs_overnight = 10
+overnight_limit_only = true
+overnight_block_start = "19:55"
+overnight_block_end = "21:05"
+session_timezone = "America/New_York"
+intraday_signal_ttl_secs = 1800
+swing_signal_ttl_secs = 86400
+min_corroboration = 2
+# Disable paid inference until the owner sets a budget.
+daily_llm_spend_cap_usd = 0
+max_orders_per_min = 10
+legacy_pdt_guard_enabled = false

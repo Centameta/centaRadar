@@ -1,0 +1,45 @@
+[advisories]
+version = 2
+
+[licenses]
+version = 2
+include-dev = true
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause-Patent",
+    "LGPL-3.0-only",
+    "MIT",
+    "Unicode-3.0",
+]
+
+# The published file combines MIT with bundled third-party attribution terms.
+[[licenses.clarify]]
+crate = "implied-vol@2.1.0"
+expression = "MIT AND LicenseRef-ImpliedVol-ThirdParty"
+license-files = [{ path = "LICENSE", hash = 0x526ab6d5 }]
+
+[[licenses.exceptions]]
+crate = "implied-vol@2.1.0"
+allow = ["LicenseRef-ImpliedVol-ThirdParty"]
+
+[bans]
+multiple-versions = "deny"
+multiple-versions-include-dev = true
+wildcards = "deny"
+# Existing transitive version splits; Nautilus core/model have no exemptions.
+skip = [
+    { name = "darling", version = "=0.20.11" },
+    { name = "darling_core", version = "=0.20.11" },
+    { name = "darling_macro", version = "=0.20.11" },
+    { name = "hashbrown", version = "=0.14.5" },
+    { name = "lock_api", version = "=0.4.14" },
+    { name = "parking_lot", version = "=0.12.5" },
+    { name = "parking_lot_core", version = "=0.9.12" },
+    { name = "redox_syscall", version = "=0.5.18" },
+    { name = "syn", version = "=2.0.119" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

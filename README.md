@@ -1,0 +1,2 @@
+# centaRadar
+Trade platform

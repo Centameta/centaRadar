@@ -77,7 +77,9 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
 - Offline normalization and the synthetic Nautilus Parquet round-trip pass,
   including Form T/U exclusion from regular-session OHLC. The synthetic
   news benchmark reduced `cl100k_base` tokens from 1,364 to 71 (94.79%).
-  Synthetic results do not replace the required authorized provider fixtures.
+  The [government-release benchmark](../README.md) measured
+  37,126 raw to 2,374 clean tokens (93.61%) across Federal Reserve and FDIC
+  release pages. Neither benchmark replaces authorized Finnhub or Tiingo inputs.
 - Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
   failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
   to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3

@@ -115,8 +115,17 @@ python3 scripts/measure-news-tokens.py --extractor \
 ```
 
 The script reports `cl100k_base` token totals and fails below 85% reduction.
-The checked-in synthetic layouts smoke-test the measurement; use representative,
-authorized provider HTML for checkpoint evidence.
+The checked-in synthetic layouts smoke-test the measurement. The same command
+accepts local UTF-8 copies of authorized releases. On 2026-12-24, the
+[Federal Reserve FOMC statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm)
+measured 16,643 raw / 515 clean tokens and the
+[FDIC quarterly banking release](https://www.fdic.gov/news/press-releases/2025/fdic-insured-institutions-reported-return-assets-111-percent-and-net)
+measured 20,483 raw / 1,859 clean tokens. Combined: 37,126 raw / 2,374 clean,
+93.61% reduction with `tiktoken==0.12.0`. Spot checks confirmed the Fed rate
+decision and FDIC net-income figures survived extraction. Live page templates
+can change these counts. This validates government-release HTML, not
+Finnhub or Tiingo payloads; use representative authorized provider inputs
+to validate those adapters.
 
 Offline market tags use the supplied venue calendar and New York civil time.
 The 8 PM TRF and 9 PM SIP rollover tags are separate. Form T/U prints are

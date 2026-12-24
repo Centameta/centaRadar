@@ -1,10 +1,12 @@
 //! Plane B feed normalization boundary.
 
+mod edgar;
 pub mod market;
 mod news;
 mod pacing;
 mod xbrl;
 
+pub use edgar::edgar_filing_timestamps;
 pub use news::{NewsNormalizer, NewsSource};
 pub use pacing::{EdgarUserAgent, FeedPacer, FeedQuota};
 pub use xbrl::{FilingContext, XbrlConcept, XbrlFact, XbrlNormalizer};

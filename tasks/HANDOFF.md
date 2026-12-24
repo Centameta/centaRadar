@@ -80,10 +80,20 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   The [government-release benchmark](../README.md) measured
   37,126 raw to 2,374 clean tokens (93.61%) across Federal Reserve and FDIC
   release pages. Neither benchmark replaces authorized Finnhub or Tiingo inputs.
+- The offline SEC submissions decoder joins clocks by accession, retains
+  nanosecond acceptance precision, and rejects missing or ambiguous source
+  clocks. Shape and PIT behavior are tested with synthetic submissions;
+  a live fetch and archive round-trip with the operator's SEC contact remain open.
+- The [free AAPL trade sample](https://stockdataarchive.com/free-intraday-data/)
+  was inspected locally (754,422 rows) without retaining or redistributing it.
+  It has separate integer nanosecond event/SIP clocks, decimal prices and sizes,
+  numeric sale conditions, and corrections. Do not import for RTH OHLC until
+  the publisher's condition mapping and correction semantics are verified.
 - Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
   failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
   to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3
-  passes locally without a policy exception. Imports from the
+  passes locally and in [hosted CI](https://github.com/Centameta/centaRadar/actions/runs/51552149320/job/159326705977)
+  without a policy exception. Imports from the
   [Cargo Vet registry](https://mozilla.github.io/cargo-vet/importing-audits.html#the-registry)
   reduced the Cargo Vet 0.10.5 gap from 196 to 167 dependencies without
   `safe-to-deploy` evidence. The imported evidence is locked; no exemptions

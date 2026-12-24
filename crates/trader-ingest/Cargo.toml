@@ -10,6 +10,8 @@ publish.workspace = true
 html5ever = "=0.40.1"
 jiff = { version = "=0.2.46", default-features = false, features = ["std", "tzdb-bundle-always"] }
 markup5ever_rcdom = "=0.40.1"
+serde.workspace = true
+serde_json.workspace = true
 trader-pit-store = { version = "=0.1.0", path = "../trader-pit-store" }
 
 [dev-dependencies]

@@ -104,6 +104,13 @@ context; the news normalizer extracts plain text, not trusted HTML. It does not
 execute scripts or evaluate external CSS. Live REST/WS adapters are not wired.
 Use one shared rate bucket per provider, including retries, and supply actual
 operator contact information for the EDGAR User-Agent before enabling requests.
+For a locally saved [SEC submissions response](https://www.sec.gov/search-filings/edgar-application-programming-interfaces),
+`edgar_filing_timestamps` matches the accession in `filings.recent` and
+converts `acceptanceDateTime` to UTC nanoseconds. It uses `reportDate` only
+as the reporting period and takes the local archival time separately. Missing
+or ambiguous accessions, missing report dates, and invalid clocks fail instead
+of falling back to `filingDate`. This decoder does not fetch files, follow
+historical submissions links, or write to the archive.
 
 To measure news cleanup, install `tiktoken==0.12.0` in a disposable Python
 environment and run:

@@ -1764,6 +1764,8 @@ dependencies = [
  "nautilus-model",
  "nautilus-serialization",
  "parquet",
+ "serde",
+ "serde_json",
  "trader-pit-store",
 ]
 

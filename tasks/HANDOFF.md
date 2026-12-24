@@ -128,16 +128,20 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   `safe-to-deploy` evidence. Mozilla's base review and Ariel OS's delta cover
   `num-complex` 0.4.6. Published
   [Open Device Partnership audits](https://github.com/OpenDevicePartnership/rust-crate-audits)
-  and chains from existing sources dropped the count to 158. The imported
-  evidence is locked; six obsolete exemptions were removed and none were
+  and chains from existing sources dropped the count to 158. An exact-version
+  automated source review for `scopeguard` 1.2.0 reduced it to 157. The imported
+  evidence is locked; seven obsolete exemptions were removed and none were
   added or expanded. OSV Scanner 2.8.0 reports the `chrono` 0.4.46
   maintenance advisory (`RUSTSEC-2026-0543`) with no fixed version.
   Arrow 60.2.0 and Nautilus serialization 0.70.0 were still the latest
-  published releases at verification.
+  published releases at verification. Arrow 60.3.0-rc1 and upstream `main`
+  still require Chrono. The experimental Jiff feature replaces timezone
+  lookup, not the Chrono dependency. Polars' Arrow crate also requires Chrono;
+  swapping in its Parquet writer does not remove the advisory.
   Triage the current audit gaps by comparing the locked Cargo Vet output
   with `cargo tree --locked --workspace --target all` for normal edges
-  (excluding proc macros), then normal/build edges. Of the 158 missing
-  versions, 109 occur in the normal graph, 34 more occur on build or
+  (excluding proc macros), then normal/build edges. Of the 157 missing
+  versions, 108 occur in the normal graph, 34 more occur on build or
   proc-macro paths, and 15 are outside those Cargo tree views. Review the
   direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
   Nautilus model/serialization, and Parquet. This classification sets review

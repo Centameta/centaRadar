@@ -1,4 +1,8 @@
 
 # cargo-vet audits file
 
-[audits]
+[[audits.scopeguard]]
+who = "Copilot (automated source review)"
+criteria = "safe-to-deploy"
+version = "1.2.0"
+notes = "Reviewed the exact crates.io package matching Cargo.lock. No dependencies, build script, or ambient I/O in library code. The guard owns its ManuallyDrop fields; Drop transfers each field once before strategy dispatch, and into_inner suppresses the guard destructor and cleans up the uncalled closure. Sync exposes only a shared T reference and requires T: Sync; F and the strategy state are not exposed through shared access. Checked use_std unit tests and the no_std build."

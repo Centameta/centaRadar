@@ -78,14 +78,15 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   including Form T/U exclusion from regular-session OHLC. The synthetic
   news benchmark reduced `cl100k_base` tokens from 1,364 to 71 (94.79%).
   Synthetic results do not replace the required authorized provider fixtures.
-- Checkpoint 1 is open. The [hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
-  fails the Cargo Deny duplicate-version ban; the `ahash` dependency graph
-  contains `getrandom` 0.3 and 0.4 and both corresponding `r-efi` versions.
-  Prior local checks also found missing Cargo Vet evidence and an OSV
-  maintenance advisory for `chrono` (`RUSTSEC-2026-0543`). Resolve these
-  findings without bypassing the gates. Then verify provider integration
-  using authorized fixtures, rerun the full checkpoint checks, and obtain
-  explicit owner approval before Phase 2.
+- Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
+  failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
+  to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3
+  passes locally without a policy exception. Cargo Vet 0.10.5 still reports
+  196 dependencies without `safe-to-deploy` evidence. A prior OSV scan also
+  reported a `chrono` maintenance advisory (`RUSTSEC-2026-0543`).
+  Resolve the remaining findings without bypassing the gates, verify provider
+  integration using authorized fixtures, rerun the full checkpoint checks,
+  and obtain explicit owner approval before Phase 2.
 
 - [x] **PostgreSQL and raw storage.** Persist immutable raw bytes and metadata.
   Require a bound `as_of_ts_ns` in document and pointer reads. Join pointers

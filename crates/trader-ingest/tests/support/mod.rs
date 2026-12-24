@@ -1,7 +1,16 @@
 use std::{
     fmt::Write,
     process::{ChildStdin, Command, Stdio},
+    time::{SystemTime, UNIX_EPOCH},
 };
+
+pub fn unix_now_ns() -> i64 {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("clock before Unix epoch")
+        .as_nanos();
+    i64::try_from(nanos).expect("clock out of range")
+}
 
 pub fn psql(args: &[&str], write_input: impl FnOnce(&mut ChildStdin)) -> String {
     let mut child = Command::new("psql")

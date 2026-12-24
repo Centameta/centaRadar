@@ -1,19 +1,27 @@
 #!/bin/sh
 set -eu
 
-fixture_path=${FINNHUB_FIXTURE_PATH:-/dev/null}
-fixture_stdin=0
-if [ "${FINNHUB_FIXTURE_PATH+x}" = x ]; then
-    if [ ! -f "$fixture_path" ] || [ ! -r "$fixture_path" ]; then
-        printf 'FINNHUB_FIXTURE_PATH must be a readable regular file\n' >&2
+fixture_path() {
+    if [ "$1" != x ]; then
+        printf '/dev/null\n'
+        return
+    fi
+    if [ ! -f "$2" ] || [ ! -r "$2" ]; then
+        printf '%s must be a readable regular file\n' "$3" >&2
         exit 1
     fi
-    case "$fixture_path" in
-        /*) ;;
-        *) fixture_path="$PWD/$fixture_path" ;;
+    case "$2" in
+        /*) printf '%s\n' "$2" ;;
+        *) printf '%s/%s\n' "$PWD" "$2" ;;
     esac
-    fixture_stdin=1
-fi
+}
+
+finnhub_path=$(fixture_path "${FINNHUB_FIXTURE_PATH+x}" "${FINNHUB_FIXTURE_PATH-}" FINNHUB_FIXTURE_PATH)
+edgar_path=$(fixture_path "${EDGAR_SNAPSHOT_PATH+x}" "${EDGAR_SNAPSHOT_PATH-}" EDGAR_SNAPSHOT_PATH)
+finnhub_stdin=0
+edgar_stdin=0
+if [ "$finnhub_path" != /dev/null ]; then finnhub_stdin=1; fi
+if [ "$edgar_path" != /dev/null ]; then edgar_stdin=1; fi
 
 cd "$(dirname "$0")/.."
 
@@ -66,9 +74,11 @@ dev_compose exec -T dev bash -ec '
     cargo test --workspace --locked --quiet
     python3 scripts/check-dependencies.py
 '
-dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar dev \
-    cargo test --locked -p trader-ingest --test edgar_postgres -- --ignored
 dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar \
-    -e "FINNHUB_FIXTURE_STDIN=$fixture_stdin" dev \
+    -e "EDGAR_SNAPSHOT_STDIN=$edgar_stdin" dev \
+    cargo test --locked -p trader-ingest --test edgar_postgres -- --ignored \
+    < "$edgar_path"
+dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar \
+    -e "FINNHUB_FIXTURE_STDIN=$finnhub_stdin" dev \
     cargo test --locked -p trader-ingest --test finnhub_postgres -- --ignored --nocapture \
-    < "$fixture_path"
+    < "$finnhub_path"

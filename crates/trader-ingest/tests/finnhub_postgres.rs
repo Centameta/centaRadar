@@ -3,7 +3,6 @@ mod support;
 use std::{
     env,
     io::{self, Read, Write},
-    time::{SystemTime, UNIX_EPOCH},
 };
 
 use trader_ingest::{MAX_FINNHUB_RESPONSE_BYTES, normalize_finnhub_company_news};
@@ -19,11 +18,7 @@ fn finnhub_clocks_gate_archived_documents_and_pointers() {
                 .take(MAX_FINNHUB_RESPONSE_BYTES as u64 + 1)
                 .read_to_end(&mut response)
                 .expect("read saved Finnhub response");
-            let nanos = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .expect("clock before Unix epoch")
-                .as_nanos();
-            (response, i64::try_from(nanos).expect("clock out of range"))
+            (response, support::unix_now_ns())
         }
         Ok("0") | Err(env::VarError::NotPresent) => (
             br#"[{"id":7,"datetime":1700000000,"headline":"Test headline","summary":"Test summary","source":"Fixture","url":"https://example.test/7","related":"AAPL"}]"#

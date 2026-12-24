@@ -117,6 +117,12 @@ The [Docker smoke test](./scripts/dev-smoke.sh) also passes decoded fixture
 clocks and original bytes to PostgreSQL. It streams a payload larger than
 common per-argument limits through `psql` stdin, verifies document and pointer
 visibility at the exact ingestion cutoff, and rolls the fixture back.
+To repeat the check with the
+[pinned public SEC snapshot mirrored by EdgarTools](https://raw.githubusercontent.com/dgunning/edgartools/d5e8247bec90ad1e4baf935a2ba42bda218386ac/data/company_submission.json),
+save that file outside Git and set `EDGAR_SNAPSHOT_PATH` to its path when
+running `sh scripts/dev-smoke.sh`. This mode checks accession
+`0001790565-22-000015` against its independently verified UTC report-date
+and acceptance clocks. It does not call EDGAR or test live retrieval.
 
 To measure news cleanup, install `tiktoken==0.12.0` in a disposable Python
 environment and run:
@@ -169,7 +175,9 @@ The test streams the response into the disposable stack, checks every document
 and pointer one nanosecond before and at the ingestion cutoff, compares the
 original bytes and cleaned text, and rolls the archive transaction back.
 This is a disposable verification run, not authorization for persistent
-Finnhub ingestion. Confirm retention rights before enabling it in deployment.
+Finnhub ingestion. [Finnhub's terms](https://finnhub.io/terms-of-service)
+restrict personal plans to personal use and require written approval for
+redistribution. Confirm retention rights before enabling persistent ingestion.
 [Tiingo's terms, section 1.6](https://www.tiingo.com/tos/), prohibit retaining
 raw or derived data in durable storage on Starter or trial plans. Do not
 save real Tiingo fixtures on those plans; use synthetic schema fixtures

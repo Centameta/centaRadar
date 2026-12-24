@@ -93,8 +93,13 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   nanosecond acceptance precision, and rejects missing or ambiguous source
   clocks. The Docker smoke test archives a synthetic submission's original
   bytes and decoded clocks in PostgreSQL, then verifies document and pointer
-  visibility at the exact ingestion cutoff. A live fetch with the operator's
-  SEC contact remains open.
+  visibility at the exact ingestion cutoff. The same test also passed with a
+  [pinned public SEC snapshot](https://raw.githubusercontent.com/dgunning/edgartools/d5e8247bec90ad1e4baf935a2ba42bda218386ac/data/company_submission.json)
+  mirrored by EdgarTools (1,001 entries). It archived the original JSON for
+  accession `0001790565-22-000015` with the independently verified report
+  date `2022-11-28` and acceptance clock `2022-11-30T16:42:36Z`. The disposable
+  stack was removed. Live SEC retrieval with the operator's contact remains
+  unverified.
 - The [free AAPL trade sample](https://stockdataarchive.com/free-intraday-data/)
   was inspected locally (754,422 rows) without retaining or redistributing it.
   It has separate integer nanosecond event/SIP clocks, decimal prices and sizes,

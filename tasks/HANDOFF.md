@@ -67,7 +67,27 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
 
 ## 2. Continue Phase 1 in order
 
-- [ ] **PostgreSQL and raw storage.** Persist immutable raw bytes and metadata.
+### Progress on `copilot/portable-dev-setup`
+
+- The owner ran `sh scripts/dev-smoke.sh` at `62b5803`: all four services
+  became healthy, both migrations applied, all 25 PostgreSQL PIT cases passed
+  with zero post-cutoff leaks, all 15 Rust tests passed, and the disposable
+  stack was removed. The [hosted run](https://github.com/Centameta/centaRadar/actions/runs/51548261306)
+  also passed the Rust workspace and native AMD64 and ARM64 container jobs.
+- Offline normalization and the synthetic Nautilus Parquet round-trip pass,
+  including Form T/U exclusion from regular-session OHLC. The synthetic
+  news benchmark reduced `cl100k_base` tokens from 1,364 to 71 (94.79%).
+  Synthetic results do not replace the required authorized provider fixtures.
+- Checkpoint 1 is open. The [hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
+  fails the Cargo Deny duplicate-version ban; the `ahash` dependency graph
+  contains `getrandom` 0.3 and 0.4 and both corresponding `r-efi` versions.
+  Prior local checks also found missing Cargo Vet evidence and an OSV
+  maintenance advisory for `chrono` (`RUSTSEC-2026-0543`). Resolve these
+  findings without bypassing the gates. Then verify provider integration
+  using authorized fixtures, rerun the full checkpoint checks, and obtain
+  explicit owner approval before Phase 2.
+
+- [x] **PostgreSQL and raw storage.** Persist immutable raw bytes and metadata.
   Require a bound `as_of_ts_ns` in document and pointer reads. Join pointers
   to their parent document and enforce both availability clocks in SQL, before
   returning any rows. Use offline PostgreSQL fixtures for exact-cutoff,

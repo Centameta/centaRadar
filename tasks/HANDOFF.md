@@ -89,6 +89,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   rights before enabling persistent production ingestion. Real Tiingo archival
   remains unverified: [Tiingo section 1.6](https://www.tiingo.com/tos/) prohibits
   durable storage of both raw and derived data on Starter and trial plans.
+  Synthetic Tiingo coverage validates backfilled publication and crawler
+  clocks separately from local receipt. No Tiingo data was downloaded.
 - The offline SEC submissions decoder joins clocks by accession, retains
   nanosecond acceptance precision, and rejects missing or ambiguous source
   clocks. The Docker smoke test archives a synthetic submission's original

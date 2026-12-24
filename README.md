@@ -182,6 +182,10 @@ redistribution. Confirm retention rights before enabling persistent ingestion.
 raw or derived data in durable storage on Starter or trial plans. Do not
 save real Tiingo fixtures on those plans; use synthetic schema fixtures
 unless a source with explicit archival rights is available.
+The transient Tiingo clock decoder is tested only with synthetic items.
+It preserves [Tiingo's separate publication and crawler times](https://www.tiingo.com/documentation/news)
+and rejects a local receipt before either time. It does not fetch or archive
+Tiingo content.
 
 Offline market tags use the supplied venue calendar and New York civil time.
 The 8 PM TRF and 9 PM SIP rollover tags are separate. Form T/U prints are

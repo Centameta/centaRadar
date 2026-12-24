@@ -181,5 +181,10 @@ handle special-session calendars.
 
 An independent Arrow read verified all 45,496 AA output rows against the
 sample's exact IDs, prices, sizes, and UTC nanosecond clocks. No T/U or
-nonzero correction records entered the output. This verifies Nautilus trade
-Parquet, not directory discovery by `ParquetDataCatalog` on the real sample.
+nonzero correction records entered the output. A separate local check placed
+the file in a temporary Nautilus 0.70.0 `ParquetDataCatalog` using its
+instrument directory and `ts_init` range filename. A query by instrument
+without an explicit file path discovered all 45,496 trades and matched
+their order, IDs, instrument, side, raw prices and sizes, and both clocks.
+This is an interoperability check, not approval of the persistence graph
+for deployment.

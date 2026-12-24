@@ -70,6 +70,8 @@ development and tests, not production or live trading.
 
 Cargo Vet starts with exact-version exemptions for this baseline. They are
 not audit certifications; review new and updated dependencies before approval.
+After setup, CI runs the supply-chain checks independently so one failed
+check does not hide another result. Any failed check still fails the job.
 
 ## Layout
 

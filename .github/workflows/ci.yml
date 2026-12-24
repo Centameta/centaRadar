@@ -51,17 +51,33 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: rustup show active-toolchain
-      - run: cargo install --locked cargo-deny --version 0.22.3
-      - run: cargo deny --locked check
-      - run: cargo install --locked cargo-vet --version 0.10.5
-      - run: cargo vet --locked
-      - run: cargo install --locked zizmor --version 1.33.1
-      - run: zizmor --strict-collection --pedantic .github/workflows
-      - name: Install scanners
+        id: toolchain
+      - name: Cargo Deny
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: |
+          cargo install --locked cargo-deny --version 0.22.3
+          cargo deny --locked check
+      - name: Cargo Vet
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: |
+          cargo install --locked cargo-vet --version 0.10.5
+          cargo vet --locked
+      - name: Zizmor
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: |
+          cargo install --locked zizmor --version 1.33.1
+          zizmor --strict-collection --pedantic .github/workflows
+      - name: Gitleaks
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         env:
           GOTOOLCHAIN: auto
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --redact .
+      - name: OSV Scanner
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        env:
+          GOTOOLCHAIN: auto
+        run: |
           go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.0
-      - run: '"$(go env GOPATH)/bin/gitleaks" git --redact .'
-      - run: '"$(go env GOPATH)/bin/osv-scanner" scan source --lockfile Cargo.lock'
+          "$(go env GOPATH)/bin/osv-scanner" scan source --lockfile Cargo.lock

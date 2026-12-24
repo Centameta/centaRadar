@@ -91,6 +91,9 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   It has separate integer nanosecond event/SIP clocks, decimal prices and sizes,
   numeric sale conditions, and corrections. Do not import for RTH OHLC until
   the publisher's condition mapping and correction semantics are verified.
+  [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api) is
+  another free candidate with an account, but IEX-only real-time coverage
+  cannot stand in for consolidated SIP/TRF or overnight coverage.
 - Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
   failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
   to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3
@@ -101,6 +104,14 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   `safe-to-deploy` evidence. The imported evidence is locked; no exemptions
   were added or expanded. A prior OSV scan also reported a `chrono`
   maintenance advisory (`RUSTSEC-2026-0543`).
+  Triage the current audit gaps by comparing the locked Cargo Vet output
+  with `cargo tree --locked --workspace --target all` for normal edges
+  (excluding proc macros), then normal/build edges. Of the 167 missing
+  versions, 116 occur in the normal graph, 36 more occur on build or
+  proc-macro paths, and 15 are outside those Cargo tree views. Review the
+  direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
+  Nautilus model/serialization, and Parquet. This classification sets review
+  order only; it does not lower vetting criteria for any dependency.
   Resolve the remaining findings without bypassing the gates, verify provider
   integration using authorized fixtures, rerun the full checkpoint checks,
   and obtain explicit owner approval before Phase 2.

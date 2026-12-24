@@ -82,9 +82,13 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   release pages. Neither benchmark measures provider-specific token reduction.
 - The offline Finnhub Company News decoder normalized all 250 records in an
   authorized AAPL response. It preserves each raw JSON object and separates
-  publication and ingestion clocks. No provider data or credentials are
-  committed. PostgreSQL archival of a real news response and Tiingo response
-  verification remain open.
+  publication and ingestion clocks. The disposable PostgreSQL smoke test
+  checked all 250 documents and pointers immediately before and at the
+  ingestion cutoff, compared original bytes and cleaned text, and rolled back.
+  No provider data or credentials are committed. Confirm Finnhub retention
+  rights before enabling persistent production ingestion. Real Tiingo archival
+  remains unverified: [Tiingo section 1.6](https://www.tiingo.com/tos/) prohibits
+  durable storage of both raw and derived data on Starter and trial plans.
 - The offline SEC submissions decoder joins clocks by accession, retains
   nanosecond acceptance precision, and rejects missing or ambiguous source
   clocks. The Docker smoke test archives a synthetic submission's original

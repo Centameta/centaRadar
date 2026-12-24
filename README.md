@@ -157,6 +157,24 @@ the count, makes no network requests, and does not write to the PIT store.
 It normalized all 250 records in an authorized AAPL response. Keep real
 provider inputs outside Git. Tiingo response verification remains separate.
 
+The Docker smoke test archives synthetic Finnhub news by default. To run
+the same PostgreSQL assertions on a saved, authorized response:
+
+```sh
+FINNHUB_FIXTURE_PATH="$HOME/.local/share/centaradar/fixtures/finnhub-company-news.json" \
+  sh scripts/dev-smoke.sh
+```
+
+The test streams the response into the disposable stack, checks every document
+and pointer one nanosecond before and at the ingestion cutoff, compares the
+original bytes and cleaned text, and rolls the archive transaction back.
+This is a disposable verification run, not authorization for persistent
+Finnhub ingestion. Confirm retention rights before enabling it in deployment.
+[Tiingo's terms, section 1.6](https://www.tiingo.com/tos/), prohibit retaining
+raw or derived data in durable storage on Starter or trial plans. Do not
+save real Tiingo fixtures on those plans; use synthetic schema fixtures
+unless a source with explicit archival rights is available.
+
 Offline market tags use the supplied venue calendar and New York civil time.
 The 8 PM TRF and 9 PM SIP rollover tags are separate. Form T/U prints are
 ineligible for regular-session OHLC, and market-state flags change only on

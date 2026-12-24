@@ -1,6 +1,20 @@
 #!/bin/sh
 set -eu
 
+fixture_path=${FINNHUB_FIXTURE_PATH:-/dev/null}
+fixture_stdin=0
+if [ "${FINNHUB_FIXTURE_PATH+x}" = x ]; then
+    if [ ! -f "$fixture_path" ] || [ ! -r "$fixture_path" ]; then
+        printf 'FINNHUB_FIXTURE_PATH must be a readable regular file\n' >&2
+        exit 1
+    fi
+    case "$fixture_path" in
+        /*) ;;
+        *) fixture_path="$PWD/$fixture_path" ;;
+    esac
+    fixture_stdin=1
+fi
+
 cd "$(dirname "$0")/.."
 
 DEV_UID=${DEV_UID:-$(id -u)}
@@ -54,3 +68,7 @@ dev_compose exec -T dev bash -ec '
 '
 dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar dev \
     cargo test --locked -p trader-ingest --test edgar_postgres -- --ignored
+dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar \
+    -e "FINNHUB_FIXTURE_STDIN=$fixture_stdin" dev \
+    cargo test --locked -p trader-ingest --test finnhub_postgres -- --ignored --nocapture \
+    < "$fixture_path"

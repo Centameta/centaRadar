@@ -1,7 +1,6 @@
-use std::{
-    io::Write,
-    process::{Command, Stdio},
-};
+mod support;
+
+use std::io::Write;
 
 use trader_ingest::edgar_filing_timestamps;
 use trader_pit_store::UtcTimestampNs;
@@ -25,40 +24,32 @@ fn edgar_clocks_gate_archived_documents_and_pointers() {
         UtcTimestampNs::from_unix_nanos(1_719_929_601_000_000_000),
     )
     .expect("decode SEC submissions fixture");
-    let mut psql = Command::new("psql")
-        .args(["-XAtq", "-w", "-v", "ON_ERROR_STOP=1", "-f", "-"])
-        .args(["-v", &format!("accession={accession}")])
-        .args([
+    let output = support::psql(
+        &[
+            "-v",
+            &format!("accession={accession}"),
             "-v",
             &format!("period={}", clocks.event_period_end.unix_nanos()),
-        ])
-        .args([
             "-v",
             &format!("accepted={}", clocks.published_or_accepted_at.unix_nanos()),
-        ])
-        .args([
             "-v",
             &format!("ingested={}", clocks.ingested_at.unix_nanos()),
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .expect("start psql");
-    let mut input = psql.stdin.take().expect("open psql input");
-    input
-        .write_all(
-            b"
+        ],
+        |input| {
+            input
+                .write_all(
+                    b"
 BEGIN;
 CREATE TEMP TABLE fixture_payload (hex text NOT NULL);
 COPY fixture_payload FROM STDIN;
 ",
-        )
-        .expect("begin payload transfer");
-    let payload_hex: String = payload.iter().map(|byte| format!("{byte:02x}")).collect();
-    writeln!(input, "{payload_hex}").expect("transfer SEC payload bytes");
-    input
-        .write_all(
-            br"\.
+                )
+                .expect("begin payload transfer");
+            writeln!(input, "{}", support::hex_copy_field(&payload))
+                .expect("transfer SEC payload bytes");
+            input
+                .write_all(
+                    br"\.
 SELECT public.pit_archive_document(
     :'accession', 'filing', :'period', :'accepted', :'ingested', decode(hex, 'hex')
 )
@@ -82,17 +73,12 @@ SELECT
     );
 ROLLBACK;
 ",
-        )
-        .expect("send fixture SQL to psql");
-    drop(input);
-    let output = psql.wait_with_output().expect("wait for psql");
-    assert!(
-        output.status.success(),
-        "psql exited with {}",
-        output.status
+                )
+                .expect("send fixture SQL to psql");
+        },
     );
     assert_eq!(
-        String::from_utf8_lossy(&output.stdout).trim(),
+        output.trim(),
         "t|t|t|t",
         "EDGAR document or pointer failed the PIT clock and raw-byte checks",
     );

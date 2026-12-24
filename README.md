@@ -39,3 +39,9 @@ not audit certifications; review new and updated dependencies before approval.
 
 See [AGENTS.md](./AGENTS.md) for operating rules and [blueprint.md](./blueprint.md)
 for the phased plan. Stop at each checkpoint for owner sign-off.
+
+Phase 1 point-in-time reads use an inclusive UTC Unix-nanosecond cutoff. A
+document is visible only when both its source publication/acceptance time and
+its local ingestion time are at or before `as_of_ts_ns`. The reporting period
+does not determine availability. The Rust contract is in place; PostgreSQL
+queries must enforce it server-side for both documents and their pointers.

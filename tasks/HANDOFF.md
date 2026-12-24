@@ -83,9 +83,12 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
 - Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
   failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
   to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3
-  passes locally without a policy exception. Cargo Vet 0.10.5 still reports
-  196 dependencies without `safe-to-deploy` evidence. A prior OSV scan also
-  reported a `chrono` maintenance advisory (`RUSTSEC-2026-0543`).
+  passes locally without a policy exception. Imports from the
+  [Cargo Vet registry](https://mozilla.github.io/cargo-vet/importing-audits.html#the-registry)
+  reduced the Cargo Vet 0.10.5 gap from 196 to 167 dependencies without
+  `safe-to-deploy` evidence. The imported evidence is locked; no exemptions
+  were added or expanded. A prior OSV scan also reported a `chrono`
+  maintenance advisory (`RUSTSEC-2026-0543`).
   Resolve the remaining findings without bypassing the gates, verify provider
   integration using authorized fixtures, rerun the full checkpoint checks,
   and obtain explicit owner approval before Phase 2.

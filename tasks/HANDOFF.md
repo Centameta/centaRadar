@@ -31,8 +31,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
 
 ## 1. Set up and verify the dev container
 
-1. Check Docker and Compose availability and host architecture. Prefer native
-   `arm64` on Apple Silicon and native `amd64` where applicable. Report missing
+1. Check Docker and Compose availability. Use the host's native architecture
+   without forcing a platform. Report missing
    prerequisites instead of installing host software without owner approval.
 2. Reuse existing infrastructure Compose services. Add a minimal, opt-in
    development container definition as needed for Rust and integration tests.
@@ -72,8 +72,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
 - The owner ran `sh scripts/dev-smoke.sh` at `62b5803`: all four services
   became healthy, both migrations applied, all 25 PostgreSQL PIT cases passed
   with zero post-cutoff leaks, all 15 Rust tests passed, and the disposable
-  stack was removed. The [hosted run](https://github.com/Centameta/centaRadar/actions/runs/51548261306)
-  also passed the Rust workspace and native AMD64 and ARM64 container jobs.
+  stack was removed. CI now runs one ARM64 container integration job and a
+  separate Rust workspace job, on pull requests and pushes to `main`.
 - Offline normalization and the synthetic Nautilus Parquet round-trip pass,
   including Form T/U exclusion from regular-session OHLC. The synthetic
   news benchmark reduced `cl100k_base` tokens from 1,364 to 71 (94.79%).

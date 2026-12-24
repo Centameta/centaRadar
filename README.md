@@ -16,7 +16,6 @@ cargo fmt --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo nextest run --workspace --locked
 python3 scripts/check-dependencies.py
-docker compose config --quiet
 ```
 
 Without nextest, use `cargo test --workspace --locked`. For a local Compose
@@ -28,7 +27,7 @@ No ports are published to the host. Compose does not apply the draft migration.
 
 Use Docker Engine with Compose v2 or newer on Linux, or Docker Desktop in Linux
 container mode (on Windows, use a checkout in the WSL Linux filesystem). The
-images support native `linux/amd64` and `linux/arm64`; do not force `--platform`.
+images use the host's native architecture; do not force `--platform`.
 The host needs Git and OpenSSL, but not Rust or Python. Use a checkout without
 broker keys, feed credentials, or saved local data. No Docker socket or host
 ports are exposed.
@@ -43,8 +42,11 @@ The script matches the host UID/GID (uses 1000 for root IDs), checks Compose,
 builds the image, waits for PostgreSQL and Redis, applies migrations to a fresh
 database, and runs PIT fixtures and locked Rust checks. It uses `cargo test`
 instead of Nextest. It removes its uniquely named containers, volumes, and dev
-image even if a check fails. CI runs the same script on native Linux runners
-for both architectures.
+image even if a check fails. CI runs `sh scripts/dev-smoke.sh --integration-only`
+on one ARM64 runner. This mode still validates Compose, starts the stack, and
+runs the PostgreSQL and feed integration tests. The separate Rust job runs
+formatting, lint, dependency boundaries, and workspace tests once.
+CI runs on pull requests and pushes to `main`, not on every branch push.
 
 For an interactive dev shell, use a separate Compose project. These commands
 build for the current host IDs and keep the build cache in named volumes.

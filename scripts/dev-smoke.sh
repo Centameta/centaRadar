@@ -1,6 +1,15 @@
 #!/bin/sh
 set -eu
 
+case "$#:${1-}" in
+    0:) integration_only=0 ;;
+    1:--integration-only) integration_only=1 ;;
+    *)
+        printf 'Usage: sh scripts/dev-smoke.sh [--integration-only]\n' >&2
+        exit 2
+        ;;
+esac
+
 fixture_path() {
     if [ "$1" != x ]; then
         printf '/dev/null\n'
@@ -67,13 +76,15 @@ dev_compose exec -T -e PGPASSWORD dev \
     psql -X -h postgres -U centaradar -d centaradar -v ON_ERROR_STOP=1 \
     -f migrations/0001_init.sql -f migrations/0002_pit_storage.sql \
     -f tests/pit_postgres.sql
-dev_compose exec -T dev bash -ec '
-    cargo check --workspace --locked --quiet
-    cargo fmt --check
-    cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
-    cargo test --workspace --locked --quiet
-    python3 scripts/check-dependencies.py
-'
+if [ "$integration_only" -eq 0 ]; then
+    dev_compose exec -T dev sh -ec '
+        cargo check --workspace --locked --quiet
+        cargo fmt --check
+        cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
+        cargo test --workspace --locked --quiet
+        python3 scripts/check-dependencies.py
+    '
+fi
 dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar \
     -e "EDGAR_SNAPSHOT_STDIN=$edgar_stdin" dev \
     cargo test --locked -p trader-ingest --test edgar_postgres -- --ignored \

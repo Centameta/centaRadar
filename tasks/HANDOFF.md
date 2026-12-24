@@ -1,0 +1,103 @@
+# centaRadar agent handoff
+
+## Mission
+
+Set up a reproducible **development and test container**, verify the existing
+baseline, then continue Phase 1. This is not a production deployment. Do not
+start IB Gateway, enable order routing, or introduce model calls.
+
+Read [AGENTS.md](../AGENTS.md), [README.md](../README.md),
+[init_prompt.md](../init_prompt.md), and the [Phase 1 blueprint](../blueprint.md#phase-1-point-in-time-data-foundation-and-ingestion-weeks-23)
+before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
+[Task 1](./task1.md) was scaffold-only; this handoff continues the approved work.
+
+## Starting point
+
+- Repository: <https://github.com/Centameta/centaRadar>. Clone it if absent.
+  In an existing clone, inspect `git status --short --branch` before updating;
+  use `git pull --ff-only origin main` from a clean `main`. Preserve newer work.
+- Known baseline: `cd8fc0b` on `main`. Checkpoint 0 received owner approval.
+  The Phase 0 scaffold's [hosted checks passed](https://github.com/Centameta/centaRadar/actions/runs/50795550109).
+- Phase 1 has one completed slice: the [Rust PIT contract](../crates/trader-pit-store/src/lib.rs)
+  makes documents visible only when publication/acceptance **and** ingestion
+  are at or before an inclusive UTC Unix-nanosecond cutoff. Reporting-period
+  end is descriptive. Six offline boundary cases passed. No database read
+  path enforces this yet.
+- [Compose](../docker-compose.yml) already defines PostgreSQL, Redis with AOF,
+  and an OpenTelemetry collector. It publishes no host ports and does not
+  apply the [draft SQL migration](../migrations/0001_init.sql). No project
+  Dockerfile or devcontainer exists at the known baseline. The four application
+  binaries are inactive stubs, not services to start.
+
+## 1. Set up and verify the dev container
+
+1. Check Docker and Compose availability and host architecture. Prefer native
+   `arm64` on Apple Silicon and native `amd64` where applicable. Report missing
+   prerequisites instead of installing host software without owner approval.
+2. Reuse existing infrastructure Compose services. Add a minimal, opt-in
+   development container definition as needed for Rust and integration tests.
+   Match [the pinned toolchain](../rust-toolchain.toml): Rust `1.100.1`, Clippy,
+   and rustfmt; include Python 3.11+ for the existing dependency check. Use a
+   non-root developer user and keep build caches separate from tracked source.
+   Keep credentials and local data out of the image and build context. Do not
+   mount the host Docker socket, use privileged mode, or publish ports by default.
+3. Use a dedicated test Compose project name so its services and volumes cannot
+   be confused with saved data. Supply a disposable `POSTGRES_PASSWORD` through
+   the runtime environment or an ignored env file; never print or commit it.
+   From the dev container, use Compose DNS (`postgres`, `redis`), not
+   `localhost`. Any test connection should point only at this disposable stack.
+4. Validate Compose with `docker compose config --quiet`, build the dev image,
+   and run `docker compose up --wait` using the dedicated project. Verify
+   PostgreSQL with `pg_isready` and Redis with `redis-cli ping`. Apply the draft
+   migration explicitly with `psql -v ON_ERROR_STOP=1` to an empty test database;
+   verify it succeeds. Run the following in the dev container:
+
+   ```sh
+   cargo check --workspace --locked
+   cargo fmt --check
+   cargo clippy --workspace --all-targets --locked -- -D warnings
+   cargo nextest run --workspace --locked
+   python3 scripts/check-dependencies.py
+   ```
+
+   If Nextest is absent, use `cargo test --workspace --locked` and report the
+   fallback. Document exact build, run, test, and stop commands for the setup
+   you actually implement. Stop the test stack after verification. Remove only
+   volumes you created and explicitly designated as disposable.
+
+## 2. Continue Phase 1 in order
+
+- [ ] **PostgreSQL and raw storage.** Persist immutable raw bytes and metadata.
+  Require a bound `as_of_ts_ns` in document and pointer reads. Join pointers
+  to their parent document and enforce both availability clocks in SQL, before
+  returning any rows. Use offline PostgreSQL fixtures for exact-cutoff,
+  late-publication, late-ingestion, and strict date normalization (including
+  an unpadded date such as `2024-7-5`). Compare timestamps numerically, not as
+  text. Add a new migration if the persisted schema needs to change.
+- [ ] **Feed normalization.** Add the requested `FeedNormalizer` boundary,
+  EDGAR rate limiting (8 requests/sec) and truthful User-Agent, XBRL aliases
+  with original filing context, and news sanitation with retained raw inputs
+  and content-addressed pointers. Test offline first. Follow the blueprint
+  for Finnhub and Tiingo; obtain approval before using credentials or paid feeds.
+- [ ] **Market catalog.** Import licensed fixtures into Nautilus-compatible
+  Arrow/Parquet with UTC nanosecond timestamps. Verify overnight session
+  rollovers, Form T/U exclusion from RTH OHLC, and market-state flags. Keep the
+  fixture path offline and request licensed inputs if none are available.
+- [ ] **Checkpoint 1.** Run at least 20 PIT integration cases. Verify zero
+  post-cutoff leaks and zero Form T/U contamination in RTH OHLC. Measure at
+  least 85% news token reduction on representative fixtures, reporting the
+  tokenizer and raw/clean totals. Run the full checks in [AGENTS.md](../AGENTS.md).
+  Report results and stop for explicit owner approval before Phase 2.
+
+## Guardrails and reporting
+
+Keep Plane A execution and Plane B research in separate processes with
+separate privileges. Plane B gets no broker credentials or execution-state
+write path. TradingAgents is a Phase 4 design reference only; do not install
+or port its runtime. Pin new crates exactly from crates.io, enforce the
+three-day cooldown, update `Cargo.lock`, and keep one Nautilus core/model
+version. Do not add trading, model, or production services to this dev setup.
+
+On handback, list files changed, commands run and results, any host installs
+or resources left running, and the next unchecked task. Do not push without
+owner authorization.

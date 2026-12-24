@@ -129,9 +129,10 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   `num-complex` 0.4.6. Published
   [Open Device Partnership audits](https://github.com/OpenDevicePartnership/rust-crate-audits)
   and chains from existing sources dropped the count to 158. An exact-version
-  automated source review for `scopeguard` 1.2.0 reduced it to 157. The imported
-  evidence is locked; seven obsolete exemptions were removed and none were
-  added or expanded. OSV Scanner 2.8.0 reports the `chrono` 0.4.46
+  automated source reviews for `scopeguard` 1.2.0, `cfg-if` 1.0.5, and
+  `equivalent` 1.0.3 reduced it to 155. The imported evidence is locked;
+  nine obsolete exemptions were removed and none were added or expanded.
+  OSV Scanner 2.8.0 reports the `chrono` 0.4.46
   maintenance advisory (`RUSTSEC-2026-0543`) with no fixed version.
   Arrow 60.2.0 and Nautilus serialization 0.70.0 were still the latest
   published releases at verification. Arrow 60.3.0-rc1 and upstream `main`
@@ -140,8 +141,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   swapping in its Parquet writer does not remove the advisory.
   Triage the current audit gaps by comparing the locked Cargo Vet output
   with `cargo tree --locked --workspace --target all` for normal edges
-  (excluding proc macros), then normal/build edges. Of the 157 missing
-  versions, 108 occur in the normal graph, 34 more occur on build or
+  (excluding proc macros), then normal/build edges. Of the 155 missing
+  versions, 106 occur in the normal graph, 34 more occur on build or
   proc-macro paths, and 15 are outside those Cargo tree views. Review the
   direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
   Nautilus model/serialization, and Parquet. This classification sets review

@@ -94,6 +94,12 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   [Alpaca Basic](https://docs.alpaca.markets/us/docs/about-market-data-api) is
   another free candidate with an account, but IEX-only real-time coverage
   cannot stand in for consolidated SIP/TRF or overnight coverage.
+- The [official NYSE Daily TAQ sample](https://ftp.nyse.com/Historical%20Data%20Samples/DAILY%20TAQ/)
+  provides documented conditions and corrections without an account. The
+  `nyse_taq` example imported 45,496 AA trades into Nautilus-format Parquet.
+  An independent Arrow read verified both UTC nanosecond clocks, exact
+  prices and sizes, and no T/U or nonzero correction records. Real sample
+  discovery through `ParquetDataCatalog` remains open.
 - Checkpoint 1 is open. The [original hosted supply-chain job](https://github.com/Centameta/centaRadar/actions/runs/51548261306/job/159313663093)
   failed Cargo Deny's duplicate-version ban. The lockfile now resolves `ahash`
   to the already-locked `getrandom` 0.4.4 across targets; Cargo Deny 0.22.3

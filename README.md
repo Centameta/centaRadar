@@ -159,3 +159,27 @@ The persistence crate is not a workspace dependency: its test graph did not
 pass Cargo Deny's duplicate-version and license checks. Arrow's dependency on
 `chrono` is flagged as unmaintained by OSV; no patched version is listed in
 RUSTSEC-2026-0543.
+
+For an offline check with real data, use the
+[NYSE Daily TAQ sample](https://ftp.nyse.com/Historical%20Data%20Samples/DAILY%20TAQ/) and its
+[trade file specification](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.3.pdf).
+The `nyse_taq` example takes the pipe-delimited header and complete trade
+rows for a normal full trading day. Supply the date and instrument explicitly:
+
+```sh
+cargo run --locked -p trader-ingest --example nyse_taq -- \
+  2026-07-01 AA.XNYS aa.parquet < local-nyse-trades.txt
+```
+
+The July 1 sample is over 4 GB compressed; a 16 MiB prefix sufficed for the
+AA check. When preparing a prefix, decompress it locally and discard the final
+partial line. Do not commit provider data. The example uses participant time
+for `ts_event` and SIP publication for `ts_init`, requires both in RTH, and
+keeps only plain, uncorrected prints. It is not a full TAQ bar builder: it
+doesn't reconstruct corrections, include every OHLC-eligible condition, or
+handle special-session calendars.
+
+An independent Arrow read verified all 45,496 AA output rows against the
+sample's exact IDs, prices, sizes, and UTC nanosecond clocks. No T/U or
+nonzero correction records entered the output. This verifies Nautilus trade
+Parquet, not directory discovery by `ParquetDataCatalog` on the real sample.

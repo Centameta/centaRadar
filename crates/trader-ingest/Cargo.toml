@@ -19,3 +19,7 @@ bytes = "=1.12.2"
 nautilus-model.workspace = true
 nautilus-serialization = { version = "=0.70.0", default-features = false, features = ["arrow", "high-precision"] }
 parquet = { version = "=60.2.0", default-features = false, features = ["arrow"] }
+
+[[example]]
+name = "nyse_taq"
+test = true

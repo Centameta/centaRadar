@@ -118,16 +118,17 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   passes locally and in [hosted CI](https://github.com/Centameta/centaRadar/actions/runs/51552149320/job/159326705977)
   without a policy exception. Imports from the
   [Cargo Vet registry](https://mozilla.github.io/cargo-vet/importing-audits.html#the-registry)
-  reduced the Cargo Vet 0.10.5 gap from 196 to 167 dependencies without
-  `safe-to-deploy` evidence. The imported evidence is locked; no exemptions
-  were added or expanded. OSV Scanner 2.8.0 reports the `chrono` 0.4.46
+  reduced the Cargo Vet 0.10.5 gap from 196 to 166 dependencies without
+  `safe-to-deploy` evidence. Mozilla's base review and Ariel OS's delta cover
+  `num-complex` 0.4.6. The imported evidence is locked; no exemptions were
+  added or expanded. OSV Scanner 2.8.0 reports the `chrono` 0.4.46
   maintenance advisory (`RUSTSEC-2026-0543`) with no fixed version.
   Arrow 60.2.0 and Nautilus serialization 0.70.0 were still the latest
   published releases at verification.
   Triage the current audit gaps by comparing the locked Cargo Vet output
   with `cargo tree --locked --workspace --target all` for normal edges
-  (excluding proc macros), then normal/build edges. Of the 167 missing
-  versions, 116 occur in the normal graph, 36 more occur on build or
+  (excluding proc macros), then normal/build edges. Of the 166 missing
+  versions, 115 occur in the normal graph, 36 more occur on build or
   proc-macro paths, and 15 are outside those Cargo tree views. Review the
   direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
   Nautilus model/serialization, and Parquet. This classification sets review

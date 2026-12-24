@@ -1,5 +1,9 @@
 //! Plane B point-in-time storage boundary.
 
+mod trade_parquet;
+
+pub use trade_parquet::write_trade_parquet;
+
 /// A UTC Unix timestamp in nanoseconds, matching PostgreSQL `bigint` and Arrow `Timestamp`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UtcTimestampNs(i64);

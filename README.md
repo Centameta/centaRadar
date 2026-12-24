@@ -24,6 +24,50 @@ smoke test, supply your own `POSTGRES_PASSWORD` via the environment or an ignore
 `.env`, then run `docker compose up --wait` and `docker compose down` when done.
 No ports are published to the host. Compose does not apply the draft migration.
 
+### Development and integration-test container
+
+Use Docker Engine with Compose v2 or newer on Linux, or Docker Desktop in Linux
+container mode (on Windows, use a checkout in the WSL Linux filesystem). The
+images support native `linux/amd64` and `linux/arm64`; do not force `--platform`.
+The host needs Git and OpenSSL, but not Rust or Python. Use a checkout without
+broker keys, feed credentials, or saved local data. No Docker socket or host
+ports are exposed.
+
+From the repository root, build and test in a disposable stack:
+
+```sh
+sh scripts/dev-smoke.sh
+```
+
+The script matches the host UID/GID (uses 1000 for root IDs), checks Compose,
+builds the image, waits for PostgreSQL and Redis, applies migrations to a fresh
+database, and runs PIT fixtures and locked Rust checks. It uses `cargo test`
+instead of Nextest. It removes its uniquely named containers, volumes, and dev
+image even if a check fails. CI runs the same script on native Linux runners
+for both architectures.
+
+For an interactive dev shell, use a separate Compose project. These commands
+build for the current host IDs and keep the build cache in named volumes.
+Use nonzero IDs, or omit both exports to use UID/GID 1000:
+
+```sh
+export DEV_UID="$(id -u)" DEV_GID="$(id -g)"
+export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+dev_compose() {
+  docker compose -p centaradar-dev -f docker-compose.yml -f docker-compose.dev.yml --profile dev "$@"
+}
+dev_compose up --build --wait
+dev_compose exec dev bash
+dev_compose down
+unset DEV_UID DEV_GID POSTGRES_PASSWORD
+```
+
+Rebuild on each device; do not copy Cargo cache volumes between architectures
+or users. For a different UID/GID on the same host, start a new Compose project
+so cache volumes have the right ownership. Apply migrations explicitly; only
+use `down --volumes` to delete a project's disposable data. This setup is for
+development and tests, not production or live trading.
+
 Cargo Vet starts with exact-version exemptions for this baseline. They are
 not audit certifications; review new and updated dependencies before approval.
 
@@ -43,5 +87,56 @@ for the phased plan. Stop at each checkpoint for owner sign-off.
 Phase 1 point-in-time reads use an inclusive UTC Unix-nanosecond cutoff. A
 document is visible only when both its source publication/acceptance time and
 its local ingestion time are at or before `as_of_ts_ns`. The reporting period
-does not determine availability. The Rust contract is in place; PostgreSQL
-queries must enforce it server-side for both documents and their pointers.
+does not determine availability. PostgreSQL enforces this for `pit_document_at`
+and `pit_pointer_at`; pass the ID and cutoff as bound parameters. Use
+`pit_utc_date_start_ns` to normalize a date such as `2024-7-5` to UTC midnight,
+not end of day. `pit_archive_document` stores original bytes separately by
+digest; `pit_archive_pointer` binds each cleaned extract to its parent document.
+Grant read functions to a dedicated reader and archive functions to a dedicated
+writer; grant neither role direct access to PIT tables or execution tables. The
+Compose database owner is for disposable tests only, not a Plane B service login.
+The PIT migration targets the empty Phase 0 draft; any existing document rows
+require an explicit raw-blob backfill before applying it.
+
+The offline feed normalizers retain the original bytes and three PIT clocks.
+The XBRL normalizer groups known GAAP/IFRS tags without dropping their filing
+context; the news normalizer extracts plain text, not trusted HTML. It does not
+execute scripts or evaluate external CSS. Live REST/WS adapters are not wired.
+Use one shared rate bucket per provider, including retries, and supply actual
+operator contact information for the EDGAR User-Agent before enabling requests.
+
+To measure news cleanup, install `tiktoken==0.12.0` in a disposable Python
+environment and run:
+
+```sh
+cargo build --locked -p trader-ingest --example news_extract
+python3 scripts/measure-news-tokens.py --extractor \
+  "${CARGO_TARGET_DIR:-target}/debug/examples/news_extract" tests/fixtures/news/*.html
+```
+
+The script reports `cl100k_base` token totals and fails below 85% reduction.
+The checked-in synthetic layouts smoke-test the measurement; use representative,
+authorized provider HTML for checkpoint evidence.
+
+Offline market tags use the supplied venue calendar and New York civil time.
+The 8 PM TRF and 9 PM SIP rollover tags are separate. Form T/U prints are
+ineligible for regular-session OHLC, and market-state flags change only on
+explicit feed updates. The trade writer uses the pinned Nautilus Arrow codec:
+both `ts_event` and `ts_init` are `Timestamp(Nanosecond, UTC)` in Parquet.
+Each file contains one instrument with consistent price and size precision and
+ascending `ts_init`.
+
+```sh
+cargo test --locked -p trader-ingest --test offline_trade_parquet
+```
+
+This credential-free test filters synthetic trades, writes a Parquet file
+payload, and reads it back through Nautilus's trade decoder. It verifies
+nanosecond timestamps, price and size precision, and OHLC without Form T/U
+prints. It does not import provider data or exercise `ParquetDataCatalog`
+directory discovery. A separate local check with `nautilus-persistence` 0.70.0
+discovered the same file in a temporary catalog and returned the same trades.
+The persistence crate is not a workspace dependency: its test graph did not
+pass Cargo Deny's duplicate-version and license checks. Arrow's dependency on
+`chrono` is flagged as unmaintained by OSV; no patched version is listed in
+RUSTSEC-2026-0543.

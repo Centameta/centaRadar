@@ -1,0 +1,17 @@
+services:
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        DEV_UID: "${DEV_UID:-1000}"
+        DEV_GID: "${DEV_GID:-1000}"
+    volumes:
+      - .:/workspace
+      - dev_cargo:/home/developer/.cargo
+      - dev_target:/home/developer/target
+
+volumes:
+  dev_cargo:
+  dev_target:

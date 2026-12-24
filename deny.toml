@@ -22,6 +22,11 @@ license-files = [{ path = "LICENSE", hash = 0x526ab6d5 }]
 crate = "implied-vol@2.1.0"
 allow = ["LicenseRef-ImpliedVol-ThirdParty"]
 
+# Arrow's cross-target ahash graph includes this CC0 build dependency.
+[[licenses.exceptions]]
+crate = "tiny-keccak@2.0.2"
+allow = ["CC0-1.0"]
+
 [bans]
 multiple-versions = "deny"
 multiple-versions-include-dev = true

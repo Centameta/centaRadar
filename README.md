@@ -114,8 +114,9 @@ or ambiguous accessions, missing report dates, and invalid clocks fail instead
 of falling back to `filingDate`. This decoder does not fetch files, follow
 historical submissions links, or write to the archive.
 The [Docker smoke test](./scripts/dev-smoke.sh) also passes decoded fixture
-clocks and original bytes to PostgreSQL. It verifies document and pointer
-visibility at the exact ingestion cutoff and rolls the fixture back.
+clocks and original bytes to PostgreSQL. It streams a payload larger than
+common per-argument limits through `psql` stdin, verifies document and pointer
+visibility at the exact ingestion cutoff, and rolls the fixture back.
 
 To measure news cleanup, install `tiktoken==0.12.0` in a disposable Python
 environment and run:

@@ -56,13 +56,12 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
    cargo check --workspace --locked
    cargo fmt --check
    cargo clippy --workspace --all-targets --locked -- -D warnings
-   cargo nextest run --workspace --locked
+   cargo test --workspace --locked
    python3 scripts/check-dependencies.py
    ```
 
-   If Nextest is absent, use `cargo test --workspace --locked` and report the
-   fallback. Document exact build, run, test, and stop commands for the setup
-   you actually implement. Stop the test stack after verification. Remove only
+   Document exact build, run, test, and stop commands for the setup you
+   actually implement. Stop the test stack after verification. Remove only
    volumes you created and explicitly designated as disposable.
 
 ## 2. Continue Phase 1 in order

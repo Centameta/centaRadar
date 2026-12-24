@@ -7,20 +7,20 @@ models.
 ## Prerequisites and checks
 
 Install `rustup`, Python 3.11+, and Docker with Compose. Rust 1.100.1, rustfmt,
-and Clippy are pinned in `rust-toolchain.toml`. CI also uses cargo-nextest,
+and Clippy are pinned in `rust-toolchain.toml`. CI also uses
 cargo-deny, cargo-vet, gitleaks, zizmor, and osv-scanner.
 
 ```sh
 cargo check --workspace --locked
 cargo fmt --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo nextest run --workspace --locked
+cargo test --workspace --locked
 python3 scripts/check-dependencies.py
 ```
 
-Without nextest, use `cargo test --workspace --locked`. For a local Compose
-smoke test, supply your own `POSTGRES_PASSWORD` via the environment or an ignored
-`.env`, then run `docker compose up --wait` and `docker compose down` when done.
+For a local Compose smoke test, supply your own `POSTGRES_PASSWORD` via the
+environment or an ignored `.env`, then run `docker compose up --wait` and
+`docker compose down` when done.
 No ports are published to the host. Compose does not apply the draft migration.
 
 ### Development and integration-test container
@@ -40,9 +40,9 @@ sh scripts/dev-smoke.sh
 
 The script matches the host UID/GID (uses 1000 for root IDs), checks Compose,
 builds the image, waits for PostgreSQL and Redis, applies migrations to a fresh
-database, and runs PIT fixtures and locked Rust checks. It uses `cargo test`
-instead of Nextest. It removes its uniquely named containers, volumes, and dev
-image even if a check fails. CI runs `sh scripts/dev-smoke.sh --integration-only`
+database, and runs PIT fixtures and locked Rust checks. It removes its uniquely
+named containers, volumes, and dev image even if a check fails.
+CI runs `sh scripts/dev-smoke.sh --integration-only`
 on one ARM64 runner. This mode still validates Compose, starts the stack, and
 runs the PostgreSQL and feed integration tests. The separate Rust job runs
 formatting, lint, dependency boundaries, and workspace tests once.
@@ -74,6 +74,10 @@ Cargo Vet starts with exact-version exemptions for this baseline. They are
 not audit certifications; review new and updated dependencies before approval.
 After setup, CI runs the supply-chain checks independently so one failed
 check does not hide another result. Any failed check still fails the job.
+Tool versions are pinned in the [CI workflow](./.github/workflows/ci.yml).
+GitHub Actions caches the installed executables, not scan results, advisory
+data, credentials, or feed fixtures. A cache miss rebuilds the pinned tools;
+checks still run on every workflow run.
 
 ## Layout
 

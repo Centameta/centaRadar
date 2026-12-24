@@ -1,12 +1,14 @@
 //! Plane B feed normalization boundary.
 
 mod edgar;
+mod finnhub;
 pub mod market;
 mod news;
 mod pacing;
 mod xbrl;
 
 pub use edgar::edgar_filing_timestamps;
+pub use finnhub::{FinnhubArticle, MAX_FINNHUB_RESPONSE_BYTES, normalize_finnhub_company_news};
 pub use news::{NewsNormalizer, NewsSource};
 pub use pacing::{EdgarUserAgent, FeedPacer, FeedQuota};
 pub use xbrl::{FilingContext, XbrlConcept, XbrlFact, XbrlNormalizer};

@@ -79,7 +79,12 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   news benchmark reduced `cl100k_base` tokens from 1,364 to 71 (94.79%).
   The [government-release benchmark](../README.md) measured
   37,126 raw to 2,374 clean tokens (93.61%) across Federal Reserve and FDIC
-  release pages. Neither benchmark replaces authorized Finnhub or Tiingo inputs.
+  release pages. Neither benchmark measures provider-specific token reduction.
+- The offline Finnhub Company News decoder normalized all 250 records in an
+  authorized AAPL response. It preserves each raw JSON object and separates
+  publication and ingestion clocks. No provider data or credentials are
+  committed. PostgreSQL archival of a real news response and Tiingo response
+  verification remain open.
 - The offline SEC submissions decoder joins clocks by accession, retains
   nanosecond acceptance precision, and rejects missing or ambiguous source
   clocks. The Docker smoke test archives a synthetic submission's original

@@ -137,8 +137,25 @@ measured 20,483 raw / 1,859 clean tokens. Combined: 37,126 raw / 2,374 clean,
 93.61% reduction with `tiktoken==0.12.0`. Spot checks confirmed the Fed rate
 decision and FDIC net-income figures survived extraction. Live page templates
 can change these counts. This validates government-release HTML, not
-Finnhub or Tiingo payloads; use representative authorized provider inputs
-to validate those adapters.
+Finnhub or Tiingo payloads.
+
+To normalize a saved, authorized [Finnhub Company News response](https://finnhub.io/docs/api/company-news)
+offline, run:
+
+```sh
+cargo run --locked -p trader-ingest --example finnhub_company_news -- \
+  "$(date -u +%s%N)" < "$HOME/.local/share/centaradar/fixtures/finnhub-company-news.json"
+```
+
+The command uses the current Unix nanosecond clock for this dry run. Archive
+callers must pass the actual local ingestion clock. Finnhub `datetime` is
+publication in Unix seconds; for news it also serves as the descriptive
+event clock. The decoder preserves each original JSON object, cleans visible
+headline and summary text, and rejects duplicate IDs and invalid clocks.
+Provider metadata and cleaned text remain untrusted. The example prints only
+the count, makes no network requests, and does not write to the PIT store.
+It normalized all 250 records in an authorized AAPL response. Keep real
+provider inputs outside Git. Tiingo response verification remains separate.
 
 Offline market tags use the supplied venue calendar and New York civil time.
 The 8 PM TRF and 9 PM SIP rollover tags are separate. Form T/U prints are

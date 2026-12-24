@@ -52,3 +52,5 @@ dev_compose exec -T dev bash -ec '
     cargo test --workspace --locked --quiet
     python3 scripts/check-dependencies.py
 '
+dev_compose exec -T -e PGPASSWORD -e PGHOST=postgres -e PGUSER=centaradar -e PGDATABASE=centaradar dev \
+    cargo test --locked -p trader-ingest --test edgar_postgres -- --ignored

@@ -82,8 +82,10 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   release pages. Neither benchmark replaces authorized Finnhub or Tiingo inputs.
 - The offline SEC submissions decoder joins clocks by accession, retains
   nanosecond acceptance precision, and rejects missing or ambiguous source
-  clocks. Shape and PIT behavior are tested with synthetic submissions;
-  a live fetch and archive round-trip with the operator's SEC contact remain open.
+  clocks. The Docker smoke test archives a synthetic submission's original
+  bytes and decoded clocks in PostgreSQL, then verifies document and pointer
+  visibility at the exact ingestion cutoff. A live fetch with the operator's
+  SEC contact remains open.
 - The [free AAPL trade sample](https://stockdataarchive.com/free-intraday-data/)
   was inspected locally (754,422 rows) without retaining or redistributing it.
   It has separate integer nanosecond event/SIP clocks, decimal prices and sizes,

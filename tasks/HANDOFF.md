@@ -134,6 +134,9 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   Bytecode Alliance, and Open Device Partnership covers `hashbrown` 0.14.5,
   leaving 154. The evidence is locked; ten obsolete exemptions were removed
   and none were added or expanded.
+  The owner temporarily deferred Cargo Vet as a CI blocker. CI still runs it
+  and reports failures. Restore enforcement once locked vetting passes; this
+  deferral does not sign off on Checkpoint 1.
   OSV Scanner 2.8.0 reports the `chrono` 0.4.46
   maintenance advisory (`RUSTSEC-2026-0543`) with no fixed version.
   The owner approved a [single OSV exception](../osv-scanner.toml) expiring
@@ -152,9 +155,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
   Nautilus model/serialization, and Parquet. This classification sets review
   order only; it does not lower vetting criteria for any dependency.
-  Resolve the remaining findings without bypassing the gates, verify provider
-  integration using authorized fixtures, rerun the full checkpoint checks,
-  and obtain explicit owner approval before Phase 2.
+  Verify provider integration using authorized fixtures, rerun the full
+  checkpoint checks, and obtain explicit owner approval before Phase 2.
 
 - [x] **PostgreSQL and raw storage.** Persist immutable raw bytes and metadata.
   Require a bound `as_of_ts_ns` in document and pointer reads. Join pointers
@@ -168,7 +170,7 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   with original filing context, and news sanitation with retained raw inputs
   and content-addressed pointers. Test offline first. Follow the blueprint
   for Finnhub and Tiingo; obtain approval before using credentials or paid feeds.
-- [ ] **Market catalog.** Import licensed fixtures into Nautilus-compatible
+- [x] **Market catalog.** Import licensed fixtures into Nautilus-compatible
   Arrow/Parquet with UTC nanosecond timestamps. Verify overnight session
   rollovers, Form T/U exclusion from RTH OHLC, and market-state flags. Keep the
   fixture path offline and request licensed inputs if none are available.

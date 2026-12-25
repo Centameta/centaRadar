@@ -72,8 +72,10 @@ development and tests, not production or live trading.
 
 Cargo Vet starts with exact-version exemptions for this baseline. They are
 not audit certifications; review new and updated dependencies before approval.
-After setup, CI runs the supply-chain checks independently so one failed
-check does not hide another result. Any failed check still fails the job.
+CI runs the supply-chain checks independently so one failure does not hide
+another result. Cargo Vet temporarily reports findings without failing CI;
+all other checks remain blocking. Restore Cargo Vet enforcement when the
+locked dependency versions pass vetting.
 Tool versions are pinned in the [CI workflow](./.github/workflows/ci.yml).
 GitHub Actions caches the installed executables, not scan results, advisory
 data, credentials, or feed fixtures. A cache miss rebuilds the pinned tools;

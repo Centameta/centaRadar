@@ -214,7 +214,10 @@ discovered the same file in a temporary catalog and returned the same trades.
 The persistence crate is not a workspace dependency: its test graph did not
 pass Cargo Deny's duplicate-version and license checks. Arrow's dependency on
 `chrono` is flagged as unmaintained by OSV; no patched version is listed in
-RUSTSEC-2026-0543.
+[RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html).
+The [OSV exception](./osv-scanner.toml) expires on 2027-02-22. Remove it
+earlier if a compatible release drops Chrono. Other advisories and Cargo Vet
+remain enforced.
 
 For an offline check with real data, use the
 [NYSE Daily TAQ sample](https://ftp.nyse.com/Historical%20Data%20Samples/DAILY%20TAQ/) and its

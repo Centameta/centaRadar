@@ -1,0 +1,6 @@
+# Remove when released Arrow/Nautilus dependencies no longer require Chrono.
+# Upstream Arrow migration to Jiff: https://github.com/apache/arrow-rs/issues/9183
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+effectiveUntil = 2027-02-22
+reason = "Temporary owner-approved exception for Chrono's unmaintained advisory; no compatible release removes the dependency yet."

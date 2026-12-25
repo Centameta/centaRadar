@@ -128,12 +128,17 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   `safe-to-deploy` evidence. Mozilla's base review and Ariel OS's delta cover
   `num-complex` 0.4.6. Published
   [Open Device Partnership audits](https://github.com/OpenDevicePartnership/rust-crate-audits)
-  and chains from existing sources dropped the count to 158. An exact-version
+  and chains from existing sources dropped the count to 158. Exact-version
   automated source reviews for `scopeguard` 1.2.0, `cfg-if` 1.0.5, and
-  `equivalent` 1.0.3 reduced it to 155. The imported evidence is locked;
-  nine obsolete exemptions were removed and none were added or expanded.
+  `equivalent` 1.0.3 reduced it to 155. A published audit chain from Mozilla,
+  Bytecode Alliance, and Open Device Partnership covers `hashbrown` 0.14.5,
+  leaving 154. The evidence is locked; ten obsolete exemptions were removed
+  and none were added or expanded.
   OSV Scanner 2.8.0 reports the `chrono` 0.4.46
   maintenance advisory (`RUSTSEC-2026-0543`) with no fixed version.
+  The owner approved a [single OSV exception](../osv-scanner.toml) expiring
+  on 2027-02-22. The scan passes with it and fails on the same advisory
+  when the expiry is in the past. This does not change Cargo Vet policy.
   Arrow 60.2.0 and Nautilus serialization 0.70.0 were still the latest
   published releases at verification. Arrow 60.3.0-rc1 and upstream `main`
   still require Chrono. The experimental Jiff feature replaces timezone
@@ -141,8 +146,8 @@ before editing. [MASTER_PLAN.md](../MASTER_PLAN.md) summarizes checkpoint gates.
   swapping in its Parquet writer does not remove the advisory.
   Triage the current audit gaps by comparing the locked Cargo Vet output
   with `cargo tree --locked --workspace --target all` for normal edges
-  (excluding proc macros), then normal/build edges. Of the 155 missing
-  versions, 106 occur in the normal graph, 34 more occur on build or
+  (excluding proc macros), then normal/build edges. Of the 154 missing
+  versions, 105 occur in the normal graph, 34 more occur on build or
   proc-macro paths, and 15 are outside those Cargo tree views. Review the
   direct ingest and catalog roots first: HTML parsing, time/JSON decoding,
   Nautilus model/serialization, and Parquet. This classification sets review

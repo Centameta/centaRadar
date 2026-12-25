@@ -1,4 +1,20 @@
 
 # cargo-vet audits file
 
-[audits]
+[[audits.cfg-if]]
+who = "Copilot (automated source review)"
+criteria = "safe-to-deploy"
+version = "1.0.5"
+notes = "Reviewed the exact crates.io package matching Cargo.lock. The no_std declarative macro only gates caller items; each arm negates earlier predicates and groups its items under the same gate. No build script, unsafe code, or runtime I/O. The optional rustc-dep-of-std dependency is not enabled in this workspace. Ran the two upstream unit tests and the cross-crate smoke test with rustc."
+
+[[audits.equivalent]]
+who = "Copilot (automated source review)"
+criteria = "safe-to-deploy"
+version = "1.0.3"
+notes = "Reviewed the exact crates.io package matching Cargo.lock. No dependencies, build script, unsafe code, or ambient I/O. The no_std blanket implementations delegate to safe Eq and Ord comparisons on borrowed keys; Ord requires Eq, and the trait documents the ordering and hashing contracts for custom implementations. Ran the upstream doctest offline."
+
+[[audits.scopeguard]]
+who = "Copilot (automated source review)"
+criteria = "safe-to-deploy"
+version = "1.2.0"
+notes = "Reviewed the exact crates.io package matching Cargo.lock. No dependencies, build script, or ambient I/O in library code. The guard owns its ManuallyDrop fields; Drop transfers each field once before strategy dispatch, and into_inner suppresses the guard destructor and cleans up the uncalled closure. Sync exposes only a shared T reference and requires T: Sync; F and the strategy state are not exposed through shared access. Checked use_std unit tests and the no_std build."
